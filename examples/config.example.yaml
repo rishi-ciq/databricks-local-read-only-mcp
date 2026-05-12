@@ -1,0 +1,41 @@
+# databricks-readonly-mcp config
+#
+# Save as ~/.databricks-mcp/config.yaml (default), or point
+# DATABRICKS_MCP_CONFIG at this file.
+#
+# Both profiles below delegate to ~/.databrickscfg via the Databricks SDK:
+# host and credentials are read from the named cli_profile and OAuth
+# tokens are refreshed automatically.
+#
+# Set up the underlying CLI profiles once with:
+#   databricks auth login --host <host> --profile <name>
+#
+# Warehouse selection precedence:
+#   1. warehouse_id (or http_path) — explicit pin
+#   2. warehouse_name — looked up at startup via /api/2.0/sql/warehouses
+#   3. (omit both) — auto-discover: use the single visible warehouse, or
+#      fail with a list if multiple exist.
+
+default_profile: beta
+
+profiles:
+  beta:
+    # Uses ~/.databrickscfg [ciq-beta] -> dbc-f7dd24b7-5870.cloud.databricks.com
+    # Looked up by name at startup. Use warehouse_id: <id> to pin and skip
+    # the lookup, or omit both to auto-pick when only one warehouse exists.
+    warehouse_name: esm_etl_wh
+    default_catalog: client_catalog
+    max_rows: 1000
+    auth:
+      method: databricks_cli
+      cli_profile: ciq-beta
+
+  prod:
+    # Uses ~/.databrickscfg [ciq-prod] -> dbc-b3e2823d-6d7a.cloud.databricks.com
+    # Pin the warehouse explicitly because the prod workspace has many.
+    warehouse_id: 97dbb31eee7ddde6
+    default_catalog: client_catalog
+    max_rows: 1000
+    auth:
+      method: databricks_cli
+      cli_profile: ciq-prod
